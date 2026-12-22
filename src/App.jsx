@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 
+const LOGO_URL =
+  'https://plus.unsplash.com/premium_photo-1669075652043-d816f16fe5e7?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D';
+
 const IMAGES = [
   'https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=1000&auto=format&fit=crop&q=80&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
   'https://plus.unsplash.com/premium_photo-1661964071015-d97428970584?w=1000&auto=format&fit=crop&q=80&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
@@ -65,13 +68,13 @@ const PAGES = ['Home', 'Rooms', 'Experiences', 'Booking', 'Contact'];
 
 const formatUgx = (amount) => `UGX ${Math.round(amount).toLocaleString('en-UG')}`;
 
-// Replace with your own verified inbox endpoint before publishing live inquiries
 const CONTACT_ENDPOINT = 'https://formsubmit.co/ajax/princeduse2001@gmail.com';
 const HOTEL_PHONE = '+256 757 901 273';
 const HOTEL_EMAIL = 'princeduse2001@gmail.com';
 
 export default function App() {
   const [page, setPage] = useState('Home');
+  const [menuOpen, setMenuOpen] = useState(false);
   const [roomFilter, setRoomFilter] = useState('All');
   const [selectedRoom, setSelectedRoom] = useState(ROOMS[0]);
   const [nights, setNights] = useState(2);
@@ -95,12 +98,13 @@ export default function App() {
     let rafId = 0;
 
     const updateScrollSlides = () => {
+      const isMobile = window.innerWidth <= 760;
       const doc = document.documentElement;
       const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
       const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
 
       if (heroTrackRef.current) {
-        const shift = (progress - 0.15) * 280;
+        const shift = (progress - 0.15) * (isMobile ? 120 : 260);
         heroTrackRef.current.style.transform = `translate3d(${-shift}px, 0, 0)`;
       }
 
@@ -110,7 +114,7 @@ export default function App() {
           1,
           Math.max(0, (window.innerHeight - rect.top) / (window.innerHeight + rect.height))
         );
-        const shift = (viewRatio - 0.5) * 340;
+        const shift = (viewRatio - 0.5) * (isMobile ? 150 : 320);
         galleryTrackRef.current.style.transform = `translate3d(${-shift}px, 0, 0)`;
       }
     };
@@ -122,14 +126,17 @@ export default function App() {
 
     updateScrollSlides();
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', updateScrollSlides, { passive: true });
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', updateScrollSlides);
     };
   }, [page]);
 
   const goToPage = (target) => {
     setPage(target);
+    setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -197,12 +204,15 @@ export default function App() {
   return (
     <div className="site">
       <header className="topbar">
-        <button className="logo" onClick={() => goToPage('Home')}>
-          MAXILUS
-          <span>HOTEL &amp; RESORT</span>
+        <button className="brand" onClick={() => goToPage('Home')}>
+          <img src={LOGO_URL} alt="Maxilus Hotel logo" className="brand-logo" />
+          <span className="brand-text">
+            <strong>MAXILUS</strong>
+            <small>Jinja · Nile Sanctuary</small>
+          </span>
         </button>
 
-        <nav className="nav">
+        <nav className={`nav ${menuOpen ? 'open' : ''}`}>
           {PAGES.map((tab) => (
             <button
               key={tab}
@@ -214,31 +224,40 @@ export default function App() {
           ))}
         </nav>
 
-        <button
-          className="btn btn-gold"
-          onClick={() => {
-            setBookingDone(false);
-            goToPage('Booking');
-          }}
-        >
-          Book Stay
-        </button>
+        <div className="topbar-actions">
+          <button
+            className="btn btn-forest"
+            onClick={() => {
+              setBookingDone(false);
+              goToPage('Booking');
+            }}
+          >
+            Book Stay
+          </button>
+          <button
+            className="menu-toggle"
+            aria-label="Toggle navigation"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((prev) => !prev)}
+          >
+            {menuOpen ? '✕' : '☰'}
+          </button>
+        </div>
       </header>
 
       {(page === 'Home' || page === 'Rooms') && (
         <section className="hero">
           <div className="hero-copy">
-            <span className="kicker">Jinja, Uganda · East Africa</span>
-            <h1>Warm Hospitality, Crafted for Maxilus.</h1>
+            <span className="kicker">Jinja, Uganda · Riverfront Retreat</span>
+            <h1>Calm Mornings by the Nile, Crafted for Maxilus.</h1>
             <p>
-              Sunlit suites, sunset terraces, and effortless stays priced transparently in Ugandan
-              Shillings. Scroll to glide through our spaces.
+              Sunlit suites, botanical courtyards, and clear UGX rates with zero hidden surprises.
             </p>
             <div className="hero-actions">
-              <button className="btn btn-gold" onClick={() => goToPage('Booking')}>
+              <button className="btn btn-forest" onClick={() => goToPage('Booking')}>
                 Reserve a Room
               </button>
-              <button className="btn btn-ghost" onClick={() => goToPage('Rooms')}>
+              <button className="btn btn-outline" onClick={() => goToPage('Rooms')}>
                 Compare Rates
               </button>
             </div>
@@ -264,7 +283,7 @@ export default function App() {
                 <span className="kicker">Featured Stays</span>
                 <h2>Signature Rooms</h2>
               </div>
-              <button className="btn btn-ghost" onClick={() => goToPage('Rooms')}>
+              <button className="btn btn-outline" onClick={() => goToPage('Rooms')}>
                 View All Rooms
               </button>
             </div>
@@ -286,7 +305,7 @@ export default function App() {
                       <span>/ night</span>
                     </div>
                     <button
-                      className="btn btn-gold full"
+                      className="btn btn-forest full"
                       onClick={() => {
                         setSelectedRoom(room);
                         setBookingDone(false);
@@ -305,7 +324,7 @@ export default function App() {
             <div className="block-head">
               <div>
                 <span className="kicker">Motion Gallery</span>
-                <h2>Scroll to Slide Across Maxilus</h2>
+                <h2>Scroll Across Courtyards &amp; Suites</h2>
               </div>
             </div>
             <div className="scroll-stage wide">
@@ -363,7 +382,7 @@ export default function App() {
                     <span>/ night</span>
                   </div>
                   <button
-                    className="btn btn-gold full"
+                    className="btn btn-forest full"
                     onClick={() => {
                       setSelectedRoom(room);
                       setBookingDone(false);
@@ -519,7 +538,7 @@ export default function App() {
                   Contact page to confirm dates with our desk.
                 </div>
               ) : (
-                <button className="btn btn-gold full" onClick={() => setBookingDone(true)}>
+                <button className="btn btn-forest full" onClick={() => setBookingDone(true)}>
                   Confirm Stay Estimate
                 </button>
               )}
@@ -555,7 +574,7 @@ export default function App() {
                     required
                     value={contactForm.phone}
                     onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })}
-                    placeholder="+256 7XX XXX XXX"
+                    placeholder="+256 757 901 273"
                   />
                 </label>
               </div>
@@ -598,7 +617,7 @@ export default function App() {
 
               <button
                 type="submit"
-                className="btn btn-gold full"
+                className="btn btn-forest full"
                 disabled={contactStatus.state === 'sending'}
               >
                 {contactStatus.state === 'sending' ? 'Sending...' : 'Send Message'}
@@ -630,19 +649,18 @@ export default function App() {
                   Chat on WhatsApp
                 </a>
               </p>
-              <p className="muted-note">
-                Confirm your FormSubmit activation email once, or swap <code>CONTACT_ENDPOINT</code>{' '}
-                for your own Formspree URL.
-              </p>
             </aside>
           </div>
         </main>
       )}
 
       <footer className="footer">
-        <div>
-          <strong>Maxilus Hotel</strong> · Rates in UGX ·{' '}
-          <a href={`mailto:${HOTEL_EMAIL}`}>{HOTEL_EMAIL}</a>
+        <div className="footer-brand">
+          <img src={LOGO_URL} alt="Maxilus Hotel logo" className="brand-logo sm" />
+          <span>
+            <strong>Maxilus Hotel</strong> · Jinja, Uganda ·{' '}
+            <a href={`mailto:${HOTEL_EMAIL}`}>{HOTEL_EMAIL}</a>
+          </span>
         </div>
         <div className="footer-links">
           {PAGES.map((tab) => (
