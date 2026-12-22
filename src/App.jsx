@@ -66,9 +66,9 @@ const PAGES = ['Home', 'Rooms', 'Experiences', 'Booking', 'Contact'];
 const formatUgx = (amount) => `UGX ${Math.round(amount).toLocaleString('en-UG')}`;
 
 // Replace with your own verified inbox endpoint before publishing live inquiries
-const CONTACT_ENDPOINT = 'https://formsubmit.co/ajax/reservations@maxilushotel.ug';
-const HOTEL_PHONE = '+256 700 412 890';
-const HOTEL_EMAIL = 'reservations@maxilushotel.ug';
+const CONTACT_ENDPOINT = 'https://formsubmit.co/ajax/princeduse2001@gmail.com';
+const HOTEL_PHONE = '+256 757 901 273';
+const HOTEL_EMAIL = 'princeduse2001@gmail.com';
 
 export default function App() {
   const [page, setPage] = useState('Home');
