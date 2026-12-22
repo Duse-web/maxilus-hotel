@@ -623,7 +623,7 @@ export default function App() {
               <p>
                 <strong>WhatsApp Desk:</strong>{' '}
                 <a
-                  href="https://wa.me/256700412890?text=Hello%20Maxilus%20Hotel%2C%20I%20would%20like%20to%20inquire%20about%20a%20stay."
+                  href="https://wa.me/256757901273?text=Hello%20Maxilus%20Hotel%2C%20I%20would%20like%20to%20inquire%20about%20a%20stay."
                   target="_blank"
                   rel="noreferrer"
                 >
